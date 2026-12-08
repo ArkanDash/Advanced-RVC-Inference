@@ -524,8 +524,8 @@ def training_model_tab():
                                     label=translations["cpu_core"], 
                                     info=translations["cpu_core_info"], 
                                     minimum=1, 
-                                    maximum=os.cpu_count(), 
-                                    value=min(os.cpu_count(), 4), 
+                                    maximum=max(os.cpu_count() or 1, 2), 
+                                    value=min(os.cpu_count() or 1, 4), 
                                     step=1, 
                                     interactive=True
                                 )          

@@ -57,6 +57,7 @@ dependencies = [
 
     # Pitch and sound processing
     "librosa>=0.10.2",
+    "audioread",
     "pydub>=0.25.1",
     "praat-parselmouth",
     "soundfile>=0.13.0",
@@ -70,6 +71,7 @@ dependencies = [
 
     # Implementation and web framework
     "gradio>=5.23.3",
+    "packaging>=23.0",
     "requests>=2.32.3",
     "aiohttp",
     "pysrt",
@@ -119,7 +121,7 @@ dev = [
 
 [project.scripts]
 rvc-cli = "arvc.app.api.cli:main"
-rvc-gui = "arvc.app.gui:launch"
+rvc-gui = "arvc.app.gui:main"
 
 [project.urls]
 Homepage = "https://github.com/ArkanDash/Advanced-RVC-Inference"
@@ -130,6 +132,9 @@ Discord = "https://discord.gg/hvmsukmBHE"
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["arvc*"]
+
+[tool.setuptools.package-data]
+arvc = ["assets/**/*", "configs/**/*.json", "app/tabs/report/*.js"]
 
 [tool.black]
 line-length = 100

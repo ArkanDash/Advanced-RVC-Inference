@@ -2,6 +2,9 @@ import gradio as gr
 
 
 from arvc.utils.variables import translations, configs
+from arvc.app.tabs.plugins.plugins import plugins_tab
+from arvc.app.tabs.report.report import report_tab
+from arvc.app.tabs.terminal.terminal import terminal_tab
 from arvc.app.tabs.extra.child.fusion import fusion_tab
 from arvc.app.tabs.extra.child.read_model import read_model_tab
 from arvc.app.tabs.extra.child.f0_extract import f0_extract_tab
@@ -43,3 +46,11 @@ def extra_tab(app):
         with gr.TabItem(translations["create_srt_tab"], visible=configs.get("create_srt_tab", True)):
             gr.Markdown(translations["create_srt_markdown"])
             create_srt_tab()
+
+        plugins_tab(app)
+
+        with gr.TabItem(translations.get("report", "Report")):
+            report_tab()
+
+        with gr.TabItem(translations.get("terminal", "Terminal")):
+            terminal_tab()

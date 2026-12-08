@@ -305,7 +305,7 @@ def cmd_infer(args):
 
         logger.info("Converting: %s -> %s", args.input, output_path)
 
-        convert(
+        succeeded = convert(
             pitch=args.pitch,
             filter_radius=args.filter_radius,
             index_rate=args.index_rate,
@@ -338,6 +338,10 @@ def cmd_infer(args):
             alpha=args.alpha,
             sid=args.speaker_id or 0,
         )
+
+        if not succeeded or not os.path.exists(output_path):
+            logger.error("Inference failed, no output was produced")
+            return 1
 
         logger.info("Inference completed successfully!")
         logger.info("Output saved to: %s", output_path)
@@ -664,7 +668,7 @@ def cmd_create_ref(args):
 
         if not args.pitch_guidance:
             cmd.extend(["--pitch_guidance", "False"])
-        cmd.extend(["--energy_use", "True" if args.energy else "False"])
+        cmd.extend(["--use_energy", "True" if args.energy else "False"])
         if args.embedder_model:
             cmd.extend(["--embedder_model", args.embedder_model])
         if args.f0_method:
@@ -700,7 +704,9 @@ def cmd_download(args):
         from arvc.downloader.downloads import download_model
 
         result = download_model(url=args.link, model=args.name)
-        if result:
+        from arvc.utils.variables import translations
+
+        if result == translations["success"]:
             logger.info("Download completed successfully!")
         else:
             logger.error("Download failed")
@@ -980,8 +986,8 @@ For the full CLI guide, see:
     # ----- serve -----
     p = subparsers.add_parser("serve", help="Launch web interface",
         description="Launch the Gradio web UI.")
-    p.add_argument("--host", default="0.0.0.0", help="Host to bind (default: 0.0.0.0)")
-    p.add_argument("--port", type=int, default=7860, help="Port to bind (default: 7860)")
+    p.add_argument("--host", default=None, help="Host to bind (default: 0.0.0.0)")
+    p.add_argument("--port", type=int, default=None, help="Port to bind (default: 7860)")
     p.add_argument("--share", action="store_true", help="Create public share URL")
 
     p.set_defaults(func=cmd_serve)

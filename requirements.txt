@@ -27,6 +27,7 @@ einops>=0.8.0
 
 # Pitch and sound processing
 librosa>=0.10.2
+audioread
 pydub>=0.25.1
 praat-parselmouth
 soundfile>=0.13.0

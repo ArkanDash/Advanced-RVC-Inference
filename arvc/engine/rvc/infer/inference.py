@@ -103,6 +103,8 @@ def convert(
         if result.stderr:
             logger.error(f"Subprocess stderr: {result.stderr}")
 
+    return result.returncode == 0
+
 def convert_audio(
     clean_audio, 
     autotune, 
