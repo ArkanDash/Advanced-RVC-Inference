@@ -24,7 +24,7 @@ def create_srt(model_size, input_audio, output_file, word_timestamps):
         return [None]*2
     
     output_dir = os.path.dirname(output_file)
-    if not os.path.exists(output_dir): os.makedirs(output_dir, exist_ok=True)
+    if output_dir and not os.path.exists(output_dir): os.makedirs(output_dir, exist_ok=True)
 
     info = ""
     output_file = process_output(output_file)

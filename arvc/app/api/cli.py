@@ -303,6 +303,10 @@ def cmd_infer(args):
             stem = Path(args.input).stem
             output_path = str(Path(args.input).parent / f"{stem}_converted.{args.format}")
 
+        batch = os.path.isdir(args.input)
+        if not batch:
+            output_path = str(Path(output_path).with_suffix(f".{args.format}"))
+
         logger.info("Converting: %s -> %s", args.input, output_path)
 
         succeeded = convert(
@@ -316,7 +320,7 @@ def cmd_infer(args):
             input_path=args.input,
             output_path=output_path,
             pth_path=args.model,
-            index_path=args.index,
+            index_path=args.index or "",
             f0_autotune=args.f0_autotune,
             clean_audio=args.clean_audio,
             clean_strength=args.clean_strength,
@@ -339,12 +343,12 @@ def cmd_infer(args):
             sid=args.speaker_id or 0,
         )
 
-        if not succeeded or not os.path.exists(output_path):
+        if not succeeded or not (batch or os.path.exists(output_path)):
             logger.error("Inference failed, no output was produced")
             return 1
 
         logger.info("Inference completed successfully!")
-        logger.info("Output saved to: %s", output_path)
+        logger.info("Output saved to: %s", args.input if batch else output_path)
         return 0
 
     except Exception as e:
@@ -671,6 +675,7 @@ def cmd_create_ref(args):
         cmd.extend(["--use_energy", "True" if args.energy else "False"])
         if args.embedder_model:
             cmd.extend(["--embedder_model", args.embedder_model])
+        cmd.extend(["--embedders_mode", args.embedders_mode])
         if args.f0_method:
             cmd.extend(["--f0_method", args.f0_method])
         if args.pitch_shift != 0:
@@ -746,6 +751,7 @@ def cmd_serve(args):
 
 def create_parser():
     """Create the argument parser for the rvc-cli interface."""
+    from arvc.app.api.commands_tools import register as register_tools
 
     parser = argparse.ArgumentParser(
         prog="rvc-cli",
@@ -776,6 +782,11 @@ Examples:
 
   # Show system info
   rvc-cli info
+
+  # Text to speech, subtitles and model tools
+  rvc-cli tts -t "Hello" -o hello.wav
+  rvc-cli srt -i speech.wav
+  rvc-cli model-info mymodel.pth
 
 For the full CLI guide, see:
   https://github.com/ArkanDash/Advanced-RVC-Inference/blob/master/docs/README.md
@@ -974,6 +985,7 @@ For the full CLI guide, see:
     p.add_argument("--filter_radius", type=int, default=3, help="Filter radius (default: 3)")
     p.add_argument("--f0_autotune", action="store_true", help="Enable F0 autotune")
     p.add_argument("--alpha", type=float, default=0.5, help="Alpha blending (default: 0.5)")
+    p.add_argument("--embedders_mode", default="fairseq", help="Embedder mode (default: fairseq)")
     p.set_defaults(func=cmd_create_ref)
 
     # ----- download -----
@@ -1007,6 +1019,8 @@ For the full CLI guide, see:
     # ----- list-f0-methods -----
     subparsers.add_parser("list-f0-methods", help="List F0 methods",
         description="Show all available pitch extraction methods.").set_defaults(func=lambda a: (list_f0_methods(), 0))
+
+    register_tools(subparsers)
 
     return parser
 
